@@ -11,13 +11,13 @@ func TestGameOfLife(t *testing.T) {
 		args args
 	}{
 		{
-			name: "test",
+			name: "horizontal",
 			args: args{
 				entrypoint: "../testdata/horizontal.lif",
 			},
 		},
 		{
-			name: "test",
+			name: "sample",
 			args: args{
 				entrypoint: "../testdata/sample.lif",
 			},

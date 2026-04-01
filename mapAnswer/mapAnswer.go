@@ -38,10 +38,9 @@ func GameOfLife(entrypoint string) {
 		initialState[[2]int{x, y}] = true
 	}
 
-	fmt.Println(initialState)
+	//fmt.Println(initialState)
 
 	for i := 0; i < 10; i++ {
-		fillNeighbours(initialState)
 		initialState = tick(initialState)
 	}
 	writeResult(initialState, entrypoint)
@@ -51,7 +50,7 @@ func GameOfLife(entrypoint string) {
 func fillNeighbours(state map[[2]int]bool) {
 	for k, v := range state {
 		if v {
-			checkAliveSurroundings(k, state)
+			checkAliveSurroundings(k, state, true)
 		}
 	}
 
@@ -65,6 +64,7 @@ func writeResult(state map[[2]int]bool, entrypoint string) {
 	writer := bufio.NewWriter(file)
 	defer writer.Flush()
 	_, err = writer.WriteString("#Life 1.06\n")
+	fmt.Print("#Life 1.06\n")
 	if err != nil {
 		panic(err)
 	}
@@ -74,6 +74,7 @@ func writeResult(state map[[2]int]bool, entrypoint string) {
 			if err != nil {
 				panic(err)
 			}
+			fmt.Print(strconv.Itoa(k[0]) + " " + strconv.Itoa(k[1]) + "\n")
 		}
 	}
 
@@ -93,7 +94,7 @@ func tick(state map[[2]int]bool) map[[2]int]bool {
 	newState := maps.Clone(state)
 
 	for key, value := range state {
-		surroundings := checkAliveSurroundings(key, state)
+		surroundings := checkAliveSurroundings(key, state, false)
 		if value {
 			if surroundings < 2 || surroundings > 3 {
 				newState[key] = false
@@ -101,13 +102,14 @@ func tick(state map[[2]int]bool) map[[2]int]bool {
 		} else {
 			if surroundings == 3 {
 				newState[key] = true
+				fillNeighbours(newState)
 			}
 		}
 	}
 	return newState
 }
 
-func checkAliveSurroundings(coordinate [2]int, state map[[2]int]bool) int {
+func checkAliveSurroundings(coordinate [2]int, state map[[2]int]bool, fillSurroundings bool) int {
 	/*
 		i+1 j+0
 		i+1 j+1
@@ -130,9 +132,11 @@ func checkAliveSurroundings(coordinate [2]int, state map[[2]int]bool) int {
 			}
 			surrX := coordinate[0] + x
 			surrY := coordinate[1] + y
-			_, ok := state[[2]int{surrX, surrY}]
-			if !ok {
-				state[[2]int{surrX, surrY}] = false
+			if fillSurroundings {
+				_, ok := state[[2]int{surrX, surrY}]
+				if !ok {
+					state[[2]int{surrX, surrY}] = false
+				}
 			}
 			if state[[2]int{surrX, surrY}] {
 				count++

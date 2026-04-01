@@ -42,7 +42,7 @@ func main() {
 
 	for _ = range generations {
 		initialState = tick(initialState)
-		PrintState(initialState)
+		//PrintState(initialState)
 	}
 
 	writeResult(size, initialState, entrypoint)
@@ -60,8 +60,8 @@ func writeResult(size int, state [][]int64, entrypoint string) {
 			}
 		}
 	}
-	fmt.Println("coordinatesX:", coordinatesX)
-	fmt.Println("coordinatesY:", coordinatesY)
+	//fmt.Println("coordinatesX:", coordinatesX)
+	//fmt.Println("coordinatesY:", coordinatesY)
 	file, err := os.Create(filepath.Join(entrypoint + "_result"))
 	defer file.Close()
 	if err != nil {
@@ -70,11 +70,13 @@ func writeResult(size int, state [][]int64, entrypoint string) {
 	writer := bufio.NewWriter(file)
 	defer writer.Flush()
 	_, err = writer.WriteString("#Life 1.06\n")
+	fmt.Print("#Life 1.06\n")
 	if err != nil {
 		panic(err)
 	}
 	for i := range coordinatesX {
 		_, err = writer.WriteString(strconv.Itoa(coordinatesX[i]) + " " + strconv.Itoa(coordinatesY[i]) + "\n")
+		fmt.Print(strconv.Itoa(coordinatesX[i]) + " " + strconv.Itoa(coordinatesY[i]) + "\n")
 	}
 
 }
